@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Günlük Su Takibi</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(to bottom right, #d0f4f7, #ffffff);
+  color: #1e3d59;
+  text-align:center;
+  margin:0; padding:0;
+}
+
+header {
+  background-color: #5686b6;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  border-bottom-left-radius:15px;
+  border-bottom-right-radius:15px;
+}
+
+h1 { margin:0; }
+
+.container {
+  margin-top: 40px;
+  max-width: 600px;
+}
+
+label { font-weight:500; }
+
+input[type="number"] {
+  width:100px;
+  text-align:center;
+}
+
+button {
+  background-color: #5686b6;
+  color:white;
+  border:none;
+  border-radius:10px;
+  padding:10px 20px;
+  margin-top:10px;
+  cursor:pointer;
+  transition: background 0.3s;
+}
+
+button:hover { background-color:#e7a23b; }
+
+#advice {
+  margin-top:20px;
+  background: #b3e5fc;
+  padding:15px;
+  border-radius:10px;
+  text-align:left;
+}
+
+footer {
+  margin-top:50px;
+  background-color: #5686b6;
+  color:white;
+  padding:15px;
+  border-radius:15px 15px 0 0;
+}
+
+footer a { color:#fff; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💧 Günlük Su Takibi</h1>
+</header>
+
+<div class="container">
+  <p>Günlük hedef su tüketimini ve sizin içtiğiniz miktarı girin. Öneriler ve grafik anında güncellenecek.</p>
+
+  <div class="mb-3">
+    <label for="targetInput">Günlük hedef (litre): </label>
+    <input type="number" id="targetInput" value="2" min="0" step="0.1">
+  </div>
+
+  <div class="mb-3">
+    <label for="actualInput">Gerçekleşen tüketim (litre): </label>
+    <input type="number" id="actualInput" value="0" min="0" step="0.1">
+  </div>
+
+  <button onclick="updateChart()">Güncellemeyi Göster</button>
+
+  <canvas id="suChart" style="margin-top:30px;"></canvas>
+
+  <div id="advice"></div>
+
+  <div style="margin-top:20px;">
+    <button onclick="window.location.href='index.html'">🏠 Ana Sayfaya Dön</button>
+    <button onclick="window.location.href='test.html'">📝 Teste Git</button>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Su Bilinci Projesi | <a href="index.html">Ana Sayfaya Dön</a></p>
+</footer>
+
+<script>
+const ctx = document.getElementById('suChart').getContext('2d');
+let suChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Hedef', 'Gerçekleşen'],
+        datasets: [{
+            label: 'Su Miktarı (Litre)',
+            data: [2, 0],
+            backgroundColor: ['#0288d1','#03a9f4'],
+            borderRadius:5
+        }]
+    },
+    options: {
+        responsive:true,
+        plugins: { legend:{ display:false } },
+        scales: {
+            y: { beginAtZero:true, max:10 }
+        }
+    }
+});
+
+function updateChart(){
+    const hedef = parseFloat(document.getElementById('targetInput').value);
+    const gercek = parseFloat(document.getElementById('actualInput').value);
+
+    suChart.data.datasets[0].data = [hedef, gercek];
+    suChart.options.scales.y.max = Math.max(hedef, gercek) + 1;
+    suChart.update();
+
+    const adviceDiv = document.getElementById('advice');
+    adviceDiv.innerHTML = '';
+
+    if(gercek < hedef){
+        adviceDiv.innerHTML = '⚠️ Su tüketiminiz hedefin altında. Gün içinde daha fazla su içmeye özen gösterin.';
+    } else if(gercek === hedef){
+        adviceDiv.innerHTML = '🌱 Harika! Günlük hedefinizi tam olarak gerçekleştirdiniz.';
+    } else {
+        adviceDiv.innerHTML = '💧 Su tüketiminiz hedefin üzerinde. Dengeli ve bilinçli içmeye devam edin.';
+    }
+}
+</script>
+
+</body>
+</html>
